@@ -103,3 +103,23 @@ The application features several key components:
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Didit identity verification and sign-in
+
+The app includes a small server layer (`server/didit/`) that the Vite dev and preview servers mount, so `npm start` serves it. It adds:
+
+- **Sign in with Didit**: `GET /api/auth/login` opens Didit's hosted sign-in page with PKCE; `GET /api/auth/callback` exchanges the code and verifies the access token against the issuer's JWKS before creating an HttpOnly session cookie.
+- **Identity (KYC) and business (KYB) verification**: `POST /api/verification/start` (`{"kind": "kyc" | "kyb"}`) creates a hosted session for the signed-in user; `GET /api/verification/status?kind=...` returns that user's stored status.
+- **Transaction monitoring**: `POST /api/transactions` submits a payment for screening and returns `hold: true` until it is `APPROVED`; `GET /api/transactions/status?transactionId=...` reconciles it.
+- **Webhooks**: `POST /api/webhooks/didit` checks `X-Signature-V2` (or `X-Signature`) and `X-Timestamp`, then applies each event once.
+
+Configure it with the variables in `.env.example`, set in `.env.local` (untracked) or your host's secret store. The state store is in memory, so swap it for a database before production.
+
+### Go-live checklist
+
+1. Create a production Didit application in region `eu`. Store its API key, application ID and publishable key in the production secret store.
+2. Publish the production KYC and KYB workflows and set their IDs.
+3. Register the production sign-in redirect URI (`https://<host>/api/auth/callback`) and the sign-in methods you want.
+4. Register a v3 webhook destination at `https://<host>/api/webhooks/didit`, then store its `secret_shared_key` as `DIDIT_WEBHOOK_SECRET`.
+5. Set `APP_BASE_URL` to the HTTPS origin, which turns on `Secure` cookies, and set a fresh `APP_SESSION_SECRET`.
+6. To roll back, remove `diditApi(...)` from `vite.config.mjs` and `<DiditPanel />` from `App.jsx`.

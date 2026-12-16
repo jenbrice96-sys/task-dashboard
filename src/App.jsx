@@ -8,6 +8,7 @@ import { ListProvider } from './context/ListContext';
 
 import GlobalTaskForm from './features/tasks/components/GlobalTaskForm';
 import TaskBoard from './features/lists/components/TaskBoard';
+import DiditPanel from './features/identity/components/DiditPanel';
 
 function App() {
   const [showInput, setShowInput] = useState(false);
@@ -18,6 +19,7 @@ function App() {
         <ListProvider>
           <div className="App min-h-screen bg-gradient-to-br from-primary-50 to-secondary-50 flex flex-col items-center py-12 px-4" data-testid="app">
             <div className="w-full max-w-6xl">
+              <DiditPanel />
               <motion.div 
                 className="mb-6 bg-white rounded-2xl shadow-soft p-6"
                 initial={{ opacity: 0, y: -20 }}
