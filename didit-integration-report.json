@@ -26,7 +26,7 @@
     "kyb": {
       "workflow_id": "22dd946f-a804-407a-8653-44a6cae42554",
       "label": "Business verification",
-      "status": "draft: publish refused (status node needs session_status/feature_statuses; KYB Documents needs a required document group)"
+      "status": "published in sandbox; requires LEGAL_PRESENCE and OWNERSHIP_STRUCTURE documents; final status node set to Determine"
     }
   },
   "routes": {
@@ -59,7 +59,8 @@
   "remote_writes": [
     "sandbox: published workflow adfc6e68-e853-4674-bb64-a56dd8908c19 (Basic KYC)",
     "sandbox: authentication redirect_uris = [http://localhost:3000/api/auth/callback]",
-    "sandbox: enabled Google sign-in with didit_test credentials"
+    "sandbox: enabled Google sign-in with didit_test credentials",
+    "sandbox: KYB workflow 22dd946f-a804-407a-8653-44a6cae42554 now requires LEGAL_PRESENCE + OWNERSHIP_STRUCTURE documents, status node set to Determine, then published"
   ],
   "assumed_defaults": [
     "app: jenbrice96-sys/task-dashboard (only application among the person's repositories)",
@@ -76,11 +77,6 @@
       "item": "DIDIT_API_KEY",
       "status": "AWAITING_HUMAN",
       "reason": "The sandbox application key is not readable through this connection; the person copies it from the console into the runtime secret store."
-    },
-    {
-      "item": "KYB workflow publish",
-      "status": "AWAITING_HUMAN",
-      "reason": "Publish refused: the status node needs session_status or feature_statuses, and KYB Documents needs at least one required document group. Which documents to require is the owner's policy choice."
     },
     {
       "item": "Webhook destination",
