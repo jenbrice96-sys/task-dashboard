@@ -7,16 +7,41 @@
     "sandbox_proof": "didit_context_get reports mode=sandbox; GET /v3/webhook/destinations/ returned no destinations, so no environment field could confirm it yet"
   },
   "integration_mode": "hosted redirect (verification) + hosted sign-in page with PKCE (authentication)",
-  "modules": ["id_verification", "liveness", "face_match", "ip_analysis", "kyb", "transaction_monitoring", "authentication"],
+  "modules": [
+    "id_verification",
+    "liveness",
+    "face_match",
+    "ip_analysis",
+    "kyb",
+    "transaction_monitoring",
+    "authentication"
+  ],
   "workflows": {
-    "kyc": {"workflow_id": "adfc6e68-e853-4674-bb64-a56dd8908c19", "label": "Basic KYC", "features": "OCR + LIVENESS + FACE_MATCH + IP_ANALYSIS", "status": "draft (reused, not modified)"},
-    "kyb": {"workflow_id": "22dd946f-a804-407a-8653-44a6cae42554", "label": "Business verification", "status": "draft (reused, not modified)"}
+    "kyc": {
+      "workflow_id": "adfc6e68-e853-4674-bb64-a56dd8908c19",
+      "label": "Basic KYC",
+      "features": "OCR + LIVENESS + FACE_MATCH + IP_ANALYSIS",
+      "status": "published in sandbox (reused, configuration unchanged)"
+    },
+    "kyb": {
+      "workflow_id": "22dd946f-a804-407a-8653-44a6cae42554",
+      "label": "Business verification",
+      "status": "draft: publish refused (status node needs session_status/feature_statuses; KYB Documents needs a required document group)"
+    }
   },
   "routes": {
-    "sign_in": ["GET /api/auth/login", "GET /api/auth/callback", "POST /api/auth/logout", "GET /api/auth/me"],
+    "sign_in": [
+      "GET /api/auth/login",
+      "GET /api/auth/callback",
+      "POST /api/auth/logout",
+      "GET /api/auth/me"
+    ],
     "start": "POST /api/verification/start",
     "status": "GET /api/verification/status",
-    "transactions": ["POST /api/transactions", "GET /api/transactions/status"],
+    "transactions": [
+      "POST /api/transactions",
+      "GET /api/transactions/status"
+    ],
     "webhook": "POST /api/webhooks/didit"
   },
   "webhook_destination_uuid": null,
@@ -31,7 +56,11 @@
     "route_smoke": "each new route requested once against the running app: unauthenticated routes 401, login 302 to the sandbox issuer /sign-in, bad callback 302 ?signin=failed, unsigned webhook 401",
     "paid_iterations": 0
   },
-  "remote_writes": [],
+  "remote_writes": [
+    "sandbox: published workflow adfc6e68-e853-4674-bb64-a56dd8908c19 (Basic KYC)",
+    "sandbox: authentication redirect_uris = [http://localhost:3000/api/auth/callback]",
+    "sandbox: enabled Google sign-in with didit_test credentials"
+  ],
   "assumed_defaults": [
     "app: jenbrice96-sys/task-dashboard (only application among the person's repositories)",
     "modules: KYC (id_verification, liveness, face_match, ip_analysis), kyb, transaction_monitoring, authentication",
@@ -43,12 +72,35 @@
     "imports: none (no identity data exists)"
   ],
   "blocked": [
-    {"item": "DIDIT_API_KEY", "status": "AWAITING_HUMAN", "reason": "The sandbox application key is not readable through this connection; the person copies it from the console into the runtime secret store."},
-    {"item": "Sandbox workflows 'Basic KYC' and 'Business verification' are drafts", "status": "AWAITING_HUMAN", "reason": "Sessions run the published version; publish both in the sandbox app before starting sessions. Not changed here."},
-    {"item": "Sign-in redirect URI and method", "status": "AWAITING_HUMAN", "reason": "Register http://localhost:3000/api/auth/callback (and the deployed URL) as a redirect URI and enable at least one sign-in method in the sandbox app; no remote writes were made before sandbox was proven through a webhook destination."},
-    {"item": "Webhook destination", "status": "AWAITING_HUMAN", "reason": "Needs a public HTTPS URL for /api/webhooks/didit; register with webhook_version v3 and events status.updated, data.updated, transaction.created, transaction.status.updated and the auth.* events, then store secret_shared_key as DIDIT_WEBHOOK_SECRET."},
-    {"item": "auth.* webhook delivery", "status": "AWAITING_HUMAN", "reason": "Didit turns on delivery of sign-in events for the application."},
-    {"item": "transaction.* webhooks in sandbox", "status": "BLOCKED", "reason": "Delivered only for live applications; the app reconciles with GET /v3/transactions/{id}/ instead."},
-    {"item": "Production go-live", "status": "AWAITING_HUMAN", "reason": "Needs explicit confirmation and a cost cap; nothing live was changed."}
+    {
+      "item": "DIDIT_API_KEY",
+      "status": "AWAITING_HUMAN",
+      "reason": "The sandbox application key is not readable through this connection; the person copies it from the console into the runtime secret store."
+    },
+    {
+      "item": "KYB workflow publish",
+      "status": "AWAITING_HUMAN",
+      "reason": "Publish refused: the status node needs session_status or feature_statuses, and KYB Documents needs at least one required document group. Which documents to require is the owner's policy choice."
+    },
+    {
+      "item": "Webhook destination",
+      "status": "AWAITING_HUMAN",
+      "reason": "Needs a public HTTPS URL for /api/webhooks/didit; register with webhook_version v3 and events status.updated, data.updated, transaction.created, transaction.status.updated and the auth.* events, then store secret_shared_key as DIDIT_WEBHOOK_SECRET."
+    },
+    {
+      "item": "auth.* webhook delivery",
+      "status": "AWAITING_HUMAN",
+      "reason": "Didit turns on delivery of sign-in events for the application."
+    },
+    {
+      "item": "transaction.* webhooks in sandbox",
+      "status": "BLOCKED",
+      "reason": "Delivered only for live applications; the app reconciles with GET /v3/transactions/{id}/ instead."
+    },
+    {
+      "item": "Production go-live",
+      "status": "AWAITING_HUMAN",
+      "reason": "Needs explicit confirmation and a cost cap; nothing live was changed."
+    }
   ]
 }
